@@ -104,7 +104,12 @@ However, this won't work and we need to change the line calling the `anon` param
       end
     end
 
-Or to put it in it's full anonymous glory:
+which would give us a this function where the actual recursive function is anonymous:
+
+    f.call(wrapper).call(5)
+    #=> 15
+
+If complete anonymity is your thing, you can go out with full anonymous glory:
 
     lambda { |f| f.call(f) }.call(
       lambda{ |anon|
@@ -125,3 +130,21 @@ and to actually use it:
       }).call(5)
     #=> 15
  
+Final Note:  Ruby 1.9 has the Object#tap method. This allows you to grab a reference to a receiver anonymous or not. So, for example:
+
+    lambda{|foo| ... do something with foo ...}.tap{|proc| proc.call(:foo)}
+    #=> gives the proc object
+
+So for the recursive function we were working with you could do
+
+    lambda{ |n_init|
+      res = 0
+      lambda{ |sr, n, m=0|
+        return m if n==0
+        sr.call(sr, n-1, m += n)
+      }.tap {|sr| res = sr.call(sr, n_init)}
+      return res
+    }.call(5)
+    #=> 15
+
+[More good information on #tap (and back-porting it to 1.8)](http://ciaranm.wordpress.com/2008/11/30/recursive-lambdas-in-ruby-using-objecttap/)
