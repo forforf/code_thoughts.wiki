@@ -29,7 +29,7 @@ and apply the self-app function, with the self-app function assigned to `f` for 
     f.call(g)
     #=> "Hello Lambda World from #<Proc:0xb2ddd8@(irb):5 (lambda)>" 
 
-So the Hello World function `g` can be referenced from the Hello World `function g` ... sounds pretty close to recursion.
+So the Hello World function `g` can be referenced from the Hello World function `g` ... sounds pretty close to recursion.
 
 Let's make a super simple recursive function to test things out:
 
@@ -51,7 +51,7 @@ and fail with
 
     undefined method `-' for #<Proc:0xb2d1f0@scratch.rb:70 (lambda)> (NoMethodError)
 
-Remember our recursive function `sr` got passed `function sr` as a parameter, and subtracting from Proc's doesn't go over too well. Hmm, let's think this through.  The self-app function is getting passed the recursive lambda (`sr`), and calling `function sr` with `sr` ... aha! the recursive function is being passed itself as the first parameter, not the number `5` as we want.
+Remember our recursive function `sr` got passed function `sr` as a parameter, and subtracting from Proc's doesn't go over too well. Hmm, let's think this through.  The self-app function is getting passed the recursive lambda (`sr`), and calling function `sr` with `sr` ... aha! the recursive function is being passed itself as the first parameter, not the number `5` as we want.
 But how do we pass parameters when only the function is being passed in?
 
 We could accept `sr` as a parameter. Hmmm, maybe call it `this` since `self` is a keyword.  Now things are beginning to feel a bit familiar. Let's see where we are:
@@ -60,7 +60,7 @@ We could accept `sr` as a parameter. Hmmm, maybe call it `this` since `self` is 
 
 But wait, this won't work; the inner function `sr` is calling the outer function `lambda{|this| ...}` , that's backwards. We need the outer to call the inner.
 
-Let's work through it bottom up rather than top down.  However, keep in mind that the self-application function accepts a function as a parameter and will then execute itself, so we want to return our recursive function `function sr`, without it executing.
+Let's work through it bottom up rather than top down.  However, keep in mind that the self-application function accepts a function as a parameter and will then execute itself, so we want to return our recursive function `sr`, without it executing.
 
    wrapper = lambda{|dummy| sr }
    wrapper.call(:dummy).call(4)
