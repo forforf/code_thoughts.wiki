@@ -62,9 +62,9 @@ But wait, this won't work; the inner function `sr` is calling the outer function
 
 Let's work through it bottom up rather than top down.  However, keep in mind that the self-application function accepts a function as a parameter and will then execute itself, so we want to return our recursive function `sr`, without it executing.
 
-   wrapper = lambda{|dummy| sr }
-   wrapper.call(:dummy).call(4)
-   #=> 10
+    wrapper = lambda{|dummy| sr }
+    wrapper.call(:dummy).call(4)
+    #=> 10
 
 and, voila, we can now use the self-application function to call a recursive function
 
