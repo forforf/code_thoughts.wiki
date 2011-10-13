@@ -1,8 +1,8 @@
-I ran into a case where I wanted a recursive lambda. And a google search led me to Nathan Weizenbaum's [blog](http://nex-3.com/) post on [Fun with the Y Combinator](http://nex-3.com/posts/43-fun-with-the-y-combinator-in-ruby). He has an excellent write up of this problem in general. However, since I always seem to need to refresh my brain on how to think about recursion, there were bits of his post that I struggled to fully comprehend, namely this wonderful line of code known as the self-application function:
+I ran into a case where I wanted a recursive lambda and a google search led me to Nathan Weizenbaum's [blog](http://nex-3.com/) post on [Fun with the Y Combinator](http://nex-3.com/posts/43-fun-with-the-y-combinator-in-ruby). He has an excellent write up of this problem in general. However, since I always seem to need to refresh my brain on how to think about recursion, there were bits of his post that I struggled to fully comprehend. One bit in particular is this wonderful line of code known as the self-application function.
 
      lambda{|f| f.call(f)}
 
-Or in non-anonymous method form
+Or in non-anonymous, method form
 
 block/yield version
 
@@ -16,7 +16,7 @@ Or with a block as a formal parameter to a named method
       f.call(f)
     end
 
-So what does it do?  Well first notice that f must be a function, since we're going to be calling it.  Second, notice that this function must accept a parameter, and that parameter will be the very same function.  Let's create a function, g
+So what does it do?  Well first notice that f must be a function since we're going to be calling it. Second, notice that this function must accept a parameter, and that parameter will be the very same function.  Let's create a function, g
 
     g = lambda{"Hello Lambda World"}
 
