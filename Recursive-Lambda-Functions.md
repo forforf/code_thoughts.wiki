@@ -22,7 +22,7 @@ Can we pass this function to the self-application function?  No, because it's do
 
     g = lambda{|me| "Hello Lambda World from #{me.inspect}"}
 
-and apply the self-app function we no assign to `f` for brevity and convenience.
+and apply the self-app function, with the self-app function assigned to `f` for brevity and convenience.
 
     f = lambda{|f| f.call(f)}
     
