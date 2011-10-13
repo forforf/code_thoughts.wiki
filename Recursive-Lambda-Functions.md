@@ -55,36 +55,73 @@ and fail with
     undefined method `-' for #<Proc:0xb2d1f0@scratch.rb:70 (lambda)> (NoMethodError)
 
 Our recursive function sr got passed as a parameter, and we tried to subtract one from it and raised an exception. Hmm, let's think this through.  The self-app function is getting passed the recursive lambda (`sr`), and calling `sr` with `sr` ... aha! the recursive function is being passed itself as the first parameter, not the number `5` as we want.
-But how do we pass parameters when only the function is being passed in? We could accept `sr` as a parameter. Hmmm, maybe call it `this` since `self` is a keyword.  Now things are beginning to feel a bit familiar. Let's see where we are:
+But how do we pass parameters when only the function is being passed in?
 
-    f.call(sr).call( lambda{|this| ... do something with this ... })  # this should be the sr function
+We could accept `sr` as a parameter. Hmmm, maybe call it `this` since `self` is a keyword.  Now things are beginning to feel a bit familiar. Let's see where we are:
 
-So taking it a step further
+    f.call(sr).call( lambda{|this| ... do something with this ... })  # we want this to be the sr function
 
-    f.call(sr).call( lambda{|this| this.call(5)})
+But wait, this won't work we're calling the inner function `sr` is calling the outer function `lambda{|this| ...}` , that's backwards. We need the outer to call the inner.
 
-But that fails as well with the same error. So let's follow the flow again: Theself-app function `f` is called with `sr` with `sr` as a parameter. Oh! See the problem? We've no handle in `sr` for `sr`, we need to send the wrapper lambda to `f` so that `this` can be set to `sr`:
+Let's work through it bottom's up rather than top down.  However, keep in mind that the self-application function accepts a function as a parameter and will then execute itself, so we want to return our recursive function, without it executing.
 
-    wr = lambda{|this| this.call(sr).call(5)}
+   wrapper = lambda{|dummy| sr }
+   wrapper.call(:dummy).call(4)
+   #=> 10
 
-    f.call(wr).call( wr )
+and, voila, we've used the self-application function to call a recursive function
 
-Still not working, we get that pesky proc instead of n. Why? Because `wr` is the `this`, not `sr` like we want. If `wr` is now `this` is there a way to call `sr` from within `wr`?  Well if `{|f| f.call(f)}` worked once, maybe it will work again with `{|this| this.call(this)}` which we could pass `sr` to to get a handle on `sr` like so:
+    f.call(wrapper).call(4)
+    #=> 10
 
-    {|this| this.call(this)}.call(sr).call(5)
+But, you say, that's worse!  Why do `f.call(wrapper).call(4)` when you could just `sr.call(4)`
+Ahhh, and here comes the neat stuff.  Notice that in `f.call(wrapper).call(4)` that we've abstracted the name of the named function away (i.e. `sr` is not used to call the function).  Now, if we could find a way of referencing `sr` itself inside of it, we could have a completely **anonymous** recursive function.  Think about that for a second.  To call a function recursively you need a handle for the function inside of itself. How do you get a handle on a function that has no handle (i.e. anonymous).  Well, you guessed it, the self application function.
 
-
-Let's look at `sr` again.
+So let's review are recursive function and wrapper, and put that dummy parameter to use.
 
     sr = lambda do |n, m=0|
       return m if n==0
-      sr.call(n-1, m += n)
+      sr.call(n-1, m+=n)
     end
-    wr = lambda{|this| this.call(
 
+    wrapper = lambda{|dummy| sr }
 
-    
+Let's change a couple things. Let's make `dummy` to be `anon` since it will be passing an anonymous function, and the other thing we have to do is move the recursive function underneath the wrapper, since it will no longer have any "handles" to call any named functions (so it will have to rely on the `anon` parameter since `sr` won't apply to anything.).
 
+    wrapper = lambda do |anon|
+      lambda do |n, m=0|
+        return m if n==0
+        anon.call(n-1, m+=n)  # this line is a problem
+      end
+    end
 
+However, this won't work and we need to change the line calling the `anon` parameter to be a self-application function. Why? because remember we're passing in functions and then executing those functions, so the recursion breaks when we try to pass non-functions as arguments. However, by using the self-application function we return the actual inner function (the recursion function). So this will work
+  
+    wrapper = lambda do |anon|
+      lambda do |n, m=0|
+        return m if n==0
+        anon.call(anon).call(n-1, m+=n)  # fixed now
+      end
+    end
 
+Or to put it in it's full anonymous glory:
 
+    lambda { |f| f.call(f) }.call(
+      lambda{ |anon|
+        lambda {|n, m=0|
+          return m if n==0
+          anon.call(anon).call(n-1, m = m + n)
+        }
+      })
+
+and to actually use it:
+
+    lambda { |f| f.call(f) }.call(
+      lambda{ |anon|
+        lambda {|n, m=0|
+          return m if n==0
+          anon.call(anon).call(n-1, m = m + n)
+        }
+      }).call(5)
+    #=> 15
+ 
