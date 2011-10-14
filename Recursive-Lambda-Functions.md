@@ -60,7 +60,7 @@ We could accept `sr` as a parameter. Hmmm, maybe call it `this` since `self` is 
 
     f.call(sr).call( lambda{|this| ... do something with this ... })  # we want this to be the sr function
 
-But wait, this won't work; the inner function `sr` is calling the outer function `lambda{|this| ...}` , that's backwards. We need the outer to call the inner.
+But wait, this won't work: `f.call(fn_a)` is the same as `fn_a.call(fn_a)`, so in the above we have `sr.call(sr).call( lambda{|this| ... } )` but `sr` doesn't accept a function as a parameter.
 
 Let's work through it bottom up rather than top down.  However, keep in mind that the self-application function accepts a function as a parameter and will then execute itself, so we want to return our recursive function `sr`, without it executing.
 
@@ -68,13 +68,12 @@ Let's work through it bottom up rather than top down.  However, keep in mind tha
     wrapper.call(:dummy).call(4)
     #=> 10
 
-and, voila, we can now use the self-application function to call a recursive function
+Notice that the wrapper function returns `sr` regardless of the parameter passed to it.  So, using that technique voila, we can now use the self-application function to call a recursive function
 
     f.call(wrapper).call(4)
     #=> 10
 
-But, wait a minute, that's worse than before!  Why would we do `f.call(wrapper).call(4)` when you could just `sr.call(4)`
-Ahhh, and here comes the neat stuff.  Notice that in `f.call(wrapper).call(4)` that we've abstracted the name of the named function away (i.e. `sr` is not used to call the function).  Now, if we could find a way of referencing `sr` itself inside of it, we could have a completely **anonymous** recursive function.  Think about that for a second.  To call a function recursively you need a handle for the function inside of itself. How do you get a handle on a function that has no handle (i.e. anonymous).  Well, you guessed it, the self application function.
+But, wait a minute, that's worse than before!. We've gone backwards. Why would we do `f.call(wrapper).call(4)` when you could just `sr.call(4)`?  Ahhh yes, but here comes the neat stuff.  Notice that in `f.call(wrapper).call(4)` that we've abstracted the name of the named function away (i.e. `sr` is not used to call the function).  Now, if we could find a way of referencing `sr` itself inside of it, we could have a **completely anonymous** recursive function.  Think about that for a second.  To call a function recursively you need a handle for the function inside of itself. How do you get a handle on a function that has no handle (i.e. anonymous).  Well, you guessed it, the self application function.
 
 So let's review our recursive function and wrapper again, and put that dummy parameter to use.
 
