@@ -127,8 +127,11 @@ and to actually use it:
         }
       }).call(5)
     #=> 15
+
+Now that we have a good handle on the self-application, see Nathan's [post](http://nex-3.com/posts/43-fun-with-the-y-combinator-in-ruby) for some additional refactoring you could do. 
  
 ## Alternative approach with Ruby 1.9's Object#tap method.
+
 Ruby 1.9's Object#tap method gives you the ability to grab a reference to a receiver anonymous, or not. So, for example:
 
     lambda{|foo| ... do something with foo ...}.tap{|proc| proc.call(:foo)}
