@@ -1,4 +1,6 @@
-I ran into a case where I wanted a recursive lambda and a google search led me to Nathan Weizenbaum's [blog](http://nex-3.com/) post on [Fun with the Y Combinator](http://nex-3.com/posts/43-fun-with-the-y-combinator-in-ruby). He has an excellent write up of this problem in general. However, since I always seem to need to refresh my brain on how to think about recursion, there were bits of his post that I struggled to fully comprehend. One bit in particular is this wonderful line of code known as the self-application function.
+I ran into a case where I wanted a recursive lambda and captured some things I learned.  I found that there's a couple ways of approaching this, the more 'pure' way is using a Y-combinator approach, that uses a self-application function to grab the function you'll be recursing.  The other way, and the way I ultimately went, was using the Ruby 1.9 Object#tap method to grab the function you'll be recursing.  The Y-combinator approach is more abstract and brain-expanding, so I covered that first. However, if pragmatism is the goal, feel free to skip to the Object#tap section.
+
+While investigating recursive lambdas, a google search led me to Nathan Weizenbaum's [blog](http://nex-3.com/) post on [Fun with the Y Combinator](http://nex-3.com/posts/43-fun-with-the-y-combinator-in-ruby). He has an excellent write up of this problem in general. However, since I always seem to need to refresh my brain on how to think about recursion, there were bits of his post that I struggled to fully comprehend. One bit in particular is this wonderful line of code known as the self-application function.
 
      lambda{|f| f.call(f)}
 
@@ -127,21 +129,45 @@ and to actually use it:
       }).call(5)
     #=> 15
  
-Final Note:  Ruby 1.9 has the Object#tap method. This allows you to grab a reference to a receiver anonymous or not. So, for example:
+## Alternative approach with Ruby 1.9's Object#tap method.
+Ruby 1.9's Object#tap method gives you the ability to grab a reference to a receiver anonymous, or not. So, for example:
 
     lambda{|foo| ... do something with foo ...}.tap{|proc| proc.call(:foo)}
-    #=> gives the proc object
+    #=> gives the proc object being "tapped"
 
-So for the recursive function we were working with you could do
+So for the recursive function we have above, we could do:
 
-    lambda{ |n_init|
+    lambda{ |n_init|                           #a wrapper function (for initializing)
       res = 0
-      lambda{ |sr, n, m=0|
+      lambda{ |sr, n, m=0|                     #we pass the object we tapped into the lambda
         return m if n==0
-        sr.call(sr, n-1, m += n)
-      }.tap {|sr| res = sr.call(sr, n_init)}
+        sr.call(sr, n-1, m += n)               #so we can call it recursively
+      }.tap {|sr| res = sr.call(sr, n_init)}   #we tap the anonymous function to get a reference to itself
       return res
     }.call(5)
     #=> 15
+
+Taking the changes one by one. We have the outer wrapper function where we have our initial value for the recursion passed in, initialize our return variable prior to calling the inner recursive function, and after we've recursed (and updated the return variable appropriately) provide the return variable as the output of the function.
+
+    lambda{ |n_init|  res = 0; {... recurse, tap ....}; return res}.call(5)
+
+Moving to the inner recursive function:
+
+    lambda{ |sr, n, m=0| ....
+
+Notice that our recursive function `sr` is passed as a parameter into itself.  We did this with the self-application function above too, it's just more explicit here.
+
+With the `sr` handle we can call the function recursively, passing the function itself as a parameter.
+
+        sr.call(sr, n-1, m += n)
+
+And here is the #tap method that's returning the inner recursive function `sr` to the block.
+
+      }.tap {|sr| ... do something with sr ....}
+
+and once we have the recursive function `sr` we can kick things off with the initial call.
+
+    { ... recursive function ... }.tap {|sr| res = sr.call(sr, n_init)}
+
 
 [More good information on #tap (and back-porting it to 1.8)](http://ciaranm.wordpress.com/2008/11/30/recursive-lambdas-in-ruby-using-objecttap/)
