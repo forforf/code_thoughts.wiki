@@ -137,7 +137,7 @@ PS: I plan on wrapping the the ruby script in a bat file or vbscript so that I c
 
 would do the trick, I imagine.
 
-##TL;DR;
+##TL;DR
 ###Server Script
 
     require  'json'
