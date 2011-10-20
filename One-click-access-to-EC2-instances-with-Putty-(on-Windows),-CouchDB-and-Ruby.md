@@ -164,7 +164,7 @@ would do the trick, I imagine.
     new_record_json = new_record.to_json
     resp = `curl -s --request PUT #{record_loc} -Hcontent-type:application/json -d \'#{new_record_json}\'`
   
-Client Script
+###Client Script
 
     #ssh_my_server.rb
 
@@ -181,5 +181,5 @@ Client Script
                 " -i \"C:\\Documents and Settings\\path\\to\\my\\keypair.ppk\" \
                 " ec2-user@#{ip_addr}"
 
-Run It
+###Run It
 `ruby ssh_my_server.rb` or wrap it in a batch file for clickable goodness
