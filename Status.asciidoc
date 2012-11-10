@@ -1,3 +1,13 @@
+Hard to read? That's because it's raw text, open it in a text editor.
+
+
+Below is the code to parse the status. It will pull anything between "---" and parse it as Yaml.
+
+rss = SimpleRSS.parse open('https://github.com/forforf/code_thoughts/wiki.atom')
+status_rss = (rss.items.select {|i| "Status" == i.title}).first
+status = Psych.load status_rss.content.scan(/(?<=---).+?(?=---)/m).first
+
+Below is some repo metadata I want to programmitically collect.
 ---
   current_status: back burner work in progress
   quality:
