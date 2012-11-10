@@ -1,5 +1,5 @@
-Hard to read? That's because it's raw text, open it in a text editor.
-
+Status Parser:
+Note: Be sure to use AsciiDoc for editing the wiki page for this to work best.
 
 Below is the code to parse the status. It will pull anything between "---" and parse it as Yaml.
 
