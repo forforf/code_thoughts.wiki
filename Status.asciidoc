@@ -18,4 +18,5 @@ Here is some repo metadata I want to programmatic-ly collect:
     presentation: meh
   completion: complete, but lacking new entries
   priority: back burner
+  foo: bar
 ---
