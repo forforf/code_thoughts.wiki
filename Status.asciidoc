@@ -9,7 +9,8 @@ status = Psych.load status_rss.content.scan(/(?<=___).+?(?=___)/m).first **
 
 **except replace the underscores with three dashes "-".
 
-Below is some repo metadata I want to programmatic-ly collect.
+Here is some repo metadata I want to programmatic-ly collect:
+
 ---
   current_status: back burner work in progress
   quality:
