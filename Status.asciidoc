@@ -25,7 +25,7 @@ Here is some repo metadata I want to programmatic-ly collect:
   priority: 
     score: 5
     comment: back burner
-  testing
+  testing:
     score: 2
     comment: just a test
   foobarbaz: 
