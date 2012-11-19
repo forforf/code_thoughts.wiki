@@ -26,7 +26,7 @@ Here is some repo metadata I want to programmatic-ly collect:
     score: 5
     comment: back burner
   testing
-    score: 0
+    score: 2
     comment: just a test
   foobarbaz: 
      score: 1
